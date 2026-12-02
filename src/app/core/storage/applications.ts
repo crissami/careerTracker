@@ -1,14 +1,15 @@
-import { Service } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Application, ApplicationFormValue, Status } from '../models/application';
-import { openDb } from './db';
+import { OPEN_DB, openDb } from './db';
 
 @Service()
 export class Applications {
+  private readonly openDb = inject(OPEN_DB);
   private dbPromise?: ReturnType<typeof openDb>;
 
   private getDb() {
     if (!this.dbPromise) {
-      this.dbPromise = openDb().catch((error) => {
+      this.dbPromise = this.openDb().catch((error) => {
         this.dbPromise = undefined;
         throw error;
       });

@@ -1,6 +1,7 @@
 import { DBSchema, openDB } from 'idb';
 import { Application } from '../models/application';
 import { Interview } from '../models/interview';
+import { InjectionToken } from '@angular/core';
 
 export function openDb() {
   return openDB<CareerTrackerDB>('careerTracker', 1, {
@@ -10,6 +11,10 @@ export function openDb() {
     },
   });
 }
+
+export const OPEN_DB = new InjectionToken('OPEN_DB', {
+  factory: () => openDb,
+});
 
 interface CareerTrackerDB extends DBSchema {
   applications: {

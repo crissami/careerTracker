@@ -1,6 +1,8 @@
+import { TestBed } from '@angular/core/testing';
 import { IDBFactory } from 'fake-indexeddb';
 import { Applications } from './applications';
 import { ApplicationFormValue } from '../models/application';
+import { OPEN_DB, openDb } from './db';
 
 describe('Applications', () => {
   let applications: Applications;
@@ -17,7 +19,7 @@ describe('Applications', () => {
 
   beforeEach(() => {
     globalThis.indexedDB = new IDBFactory();
-    applications = new Applications();
+    applications = TestBed.inject(Applications);
   });
 
   afterEach(() => {
@@ -105,5 +107,18 @@ describe('Applications', () => {
       status: 'interview',
       updatedAt: '2026-01-01T11:00:00.000Z',
     });
+  });
+
+  it('getAll retries opening the database after a failure', async () => {
+    const fakeOpenDb = vi.fn(openDb).mockRejectedValueOnce(new Error('blocked'));
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: OPEN_DB, useValue: fakeOpenDb }],
+    });
+    applications = TestBed.inject(Applications);
+
+    await expect(applications.getAll()).rejects.toThrow('blocked');
+    await expect(applications.getAll()).resolves.toEqual([]);
   });
 });
