@@ -4,10 +4,20 @@ import { openDb } from './db';
 
 @Service()
 export class Applications {
-  private readonly db = openDb();
+  private dbPromise?: ReturnType<typeof openDb>;
+
+  private getDb() {
+    if (!this.dbPromise) {
+      this.dbPromise = openDb().catch((error) => {
+        this.dbPromise = undefined;
+        throw error;
+      });
+    }
+    return this.dbPromise;
+  }
 
   async getAll(): Promise<Application[]> {
-    const db = await this.db;
+    const db = await this.getDb();
     return db.getAll('applications');
   }
 
@@ -34,7 +44,7 @@ export class Applications {
   }
 
   async remove(id: string): Promise<void> {
-    const db = await this.db;
+    const db = await this.getDb();
     await db.delete('applications', id);
   }
 
@@ -48,12 +58,12 @@ export class Applications {
   }
 
   async getById(id: string): Promise<Application | undefined> {
-    const db = await this.db;
+    const db = await this.getDb();
     return db.get('applications', id);
   }
 
   private async save(application: Application): Promise<void> {
-    const db = await this.db;
+    const db = await this.getDb();
     await db.put('applications', application);
   }
 }
