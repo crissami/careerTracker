@@ -1,5 +1,5 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
-import { Application, ApplicationFormValue } from '../../../core/models/application';
+import { Component, inject, input, resource } from '@angular/core';
+import { ApplicationFormValue } from '../../../core/models/application';
 import { Applications } from '../../../core/storage/applications';
 import { ApplicationForm } from '../application-form/application-form';
 import { Router, RouterLink } from '@angular/router';
@@ -10,19 +10,17 @@ import { Router, RouterLink } from '@angular/router';
   styleUrl: './edit-application-page.scss',
   templateUrl: './edit-application-page.html',
 })
-export class EditApplicationPage implements OnInit {
-  readonly id = input.required<string>();
-  protected readonly applications = inject(Applications);
-  protected readonly app = signal<Application | null>(null);
+export class EditApplicationPage {
   protected readonly router = inject(Router);
-
-  async ngOnInit() {
-    const appToSet = await this.applications.getById(this.id());
-    if (appToSet) this.app.set(appToSet);
-  }
+  protected readonly applications = inject(Applications);
+  readonly id = input.required<string>();
+  protected readonly appResource = resource({
+    params: () => this.id(),
+    loader: ({ params: id }) => this.applications.getById(id),
+  });
 
   async onSaved(value: ApplicationFormValue) {
-    const existing = this.app();
+    const existing = this.appResource.value();
     if (existing) await this.applications.edit(existing, value);
     this.router.navigate(['/applications']);
   }

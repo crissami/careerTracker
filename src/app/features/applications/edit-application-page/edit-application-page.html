@@ -2,5 +2,14 @@
   <a routerLink="/applications" class="link-back">← Back to applications</a>
   <h2 class="mt-2 mb-6 text-2xl font-semibold">Edit application</h2>
 
-  <app-application-form [application]="app()" (saved)="onSaved($event)" />
+  @if (appResource.error()) {
+    <p>Something went wrong.</p>
+    <button type="button" class="btn-secondary" (click)="appResource.reload()">Try again</button>
+  } @else if (appResource.isLoading()) {
+    <p>Loading...</p>
+  } @else if (appResource.value(); as app) {
+    <app-application-form [application]="app" (saved)="onSaved($event)" />
+  } @else {
+    <p>Application not found.</p>
+  }
 </div>

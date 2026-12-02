@@ -69,9 +69,9 @@ New ideas go to `IDEAS.md`, not into the current phase.
 
 ### Phase 1: foundation (current)
 
-- [ ] Unit tests with Vitest, starting with the storage service
-- [ ] Error handling in the storage layer, with one shared database connection
-- [ ] Load data with `resource()` instead of `ngOnInit`
+- [x] Unit tests with Vitest, starting with the storage service
+- [x] Error handling in the storage layer, with one shared database connection
+- [x] Load data with `resource()` instead of `ngOnInit`
 
 ### Phase 2: backend
 
