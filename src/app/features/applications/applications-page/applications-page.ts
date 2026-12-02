@@ -1,4 +1,4 @@
-import { Component, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, resource, ResourceRef, signal } from '@angular/core';
 import { Application, Status } from '../../../core/models/application';
 import { Applications } from '../../../core/storage/applications';
 import { Router, RouterLink } from '@angular/router';
@@ -13,20 +13,20 @@ type View = 'kanban' | 'table';
   styleUrl: './applications-page.scss',
   templateUrl: './applications-page.html',
 })
-export class ApplicationsPage implements OnInit {
-  protected readonly listApplications = signal<Application[]>([]);
-  protected readonly view = signal<View>(
-    localStorage.getItem('view') === 'kanban' ? 'kanban' : 'table',
-  );
+export class ApplicationsPage {
   private applications = inject(Applications);
   private router = inject(Router);
 
+  protected readonly view = signal<View>(
+    localStorage.getItem('view') === 'kanban' ? 'kanban' : 'table',
+  );
+  protected readonly applicationsResource: ResourceRef<Application[]> = resource({
+    loader: () => this.applications.getAll(),
+    defaultValue: [],
+  });
+
   constructor() {
     effect(() => localStorage.setItem('view', this.view()));
-  }
-
-  async ngOnInit() {
-    await this.load();
   }
 
   async onDelete(application: Application) {
@@ -35,7 +35,7 @@ export class ApplicationsPage implements OnInit {
       return;
     }
     await this.applications.remove(application.id);
-    await this.load();
+    this.applicationsResource.reload();
   }
 
   protected onEdit(value: Application) {
@@ -48,11 +48,6 @@ export class ApplicationsPage implements OnInit {
 
   protected async changeStatus(event: { application: Application; status: Status }) {
     await this.applications.changeStatus(event.application, event.status);
-    await this.load();
-  }
-
-  private async load() {
-    const applications = await this.applications.getAll();
-    this.listApplications.set(applications);
+    this.applicationsResource.reload();
   }
 }

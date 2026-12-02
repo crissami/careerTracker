@@ -1,7 +1,7 @@
 <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
   <div>
     <h2 class="text-2xl font-semibold">Applications</h2>
-    <p class="text-sm text-gray-500">{{ listApplications().length }} in total</p>
+    <p class="text-sm text-gray-500">{{ applicationsResource.value().length }} in total</p>
   </div>
 
   <div class="flex items-center gap-2">
@@ -16,16 +16,25 @@
   </div>
 </div>
 
-@if (view() === 'table') {
-  <app-application-table
-    [applications]="listApplications()"
-    (edit)="onEdit($event)"
-    (delete)="onDelete($event)"
-  />
+@if (applicationsResource.error()) {
+  <p>Something went wrong.</p>
+  <button type="button" class="btn-secondary" (click)="applicationsResource.reload()">
+    Try again
+  </button>
+} @else if (applicationsResource.status() === 'loading') {
+  <p>Loading...</p>
 } @else {
-  <app-application-kanban
-    [applications]="listApplications()"
-    (edit)="onEdit($event)"
-    (statusChange)="changeStatus($event)"
-  />
+  @if (view() === 'table') {
+    <app-application-table
+      [applications]="applicationsResource.value()"
+      (edit)="onEdit($event)"
+      (delete)="onDelete($event)"
+    />
+  } @else {
+    <app-application-kanban
+      [applications]="applicationsResource.value()"
+      (edit)="onEdit($event)"
+      (statusChange)="changeStatus($event)"
+    />
+  }
 }
