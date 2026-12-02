@@ -4,7 +4,8 @@ Job application tracker, being turned from a local-first Angular app into a
 full-stack one.
 
 - **Today:** Angular 22, standalone, signals, zoneless, Reactive Forms, Tailwind v4,
-  Angular CDK, IndexedDB via `idb`. No tests and no backend yet.
+  Angular CDK, IndexedDB via `idb`. Vitest unit tests on the storage layer. No
+  backend yet.
 - **Direction (decided 2026-11-09):** full-stack. NestJS and PostgreSQL, Docker
   Compose for local development, session auth with an HttpOnly cookie and CSRF
   protection. The app stops being local-first once the backend lands.
@@ -59,8 +60,10 @@ Angular as the strength. Interviewers will read this repo. Work that shows judgm
   with manually set signals.
 - Tests: `*.spec.ts` next to the file they test. Test the public contract of a
   service (what goes in, what comes out, what it throws), not the library under it.
-- Folders: `src/app/core/` (services, storage), `src/app/features/<name>/`,
-  `src/app/shared/` (reusable UI). The backend layout is decided at the start of
-  Phase 2.
+- Repository layout (decided 2026-12-02): one repo with `client/` (Angular) and
+  `server/` (NestJS). Run npm commands inside the folder they belong to.
+- Client folders: `client/src/app/core/` (services, storage),
+  `client/src/app/features/<name>/`, `client/src/app/shared/` (reusable UI).
+  Server folders follow the NestJS docs, one module per feature.
 - Commit style: `<area>: <what>`, e.g. `applications: add list component`,
   `test: set up vitest`.

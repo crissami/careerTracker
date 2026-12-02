@@ -46,9 +46,22 @@ Planned, not built yet:
 - Session-based authentication with an HttpOnly cookie and CSRF protection
 - GitHub Actions running the tests, then a deploy
 
+## Repository layout
+
+```
+client/   the Angular app
+server/   the NestJS API (Phase 2, in progress)
+```
+
+Both live in one repository: one person, one product, and changes that often
+touch both sides at once.
+
 ## Running locally
 
+The client:
+
 ```bash
+cd client
 npm install
 npm start
 ```
@@ -57,7 +70,7 @@ Then open `http://localhost:4200/`.
 
 ```bash
 npm test         # unit tests, in watch mode
-npm run build    # production build into dist/
+npm run build    # production build into client/dist/
 ```
 
 ## Roadmap
