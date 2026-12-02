@@ -16,8 +16,8 @@ It is built in public, one small step at a time. I write about the process at
 
 ## Status
 
-The frontend basics work locally. There are no tests and no backend yet; both are
-next on the roadmap below.
+The frontend works locally, and the storage layer is covered by unit tests. There
+is no backend yet; that is Phase 2 on the roadmap below.
 
 ## What works today
 
@@ -25,6 +25,8 @@ next on the roadmap below.
 - A table view, sortable by column
 - A kanban board by status, with drag and drop between columns
 - A toggle between table and kanban, remembered between visits
+- Loading and error states, with a "Try again" button when data cannot be loaded
+- A "not found" message when an application to edit does not exist
 - All data stored in the browser's IndexedDB
 
 ## Stack
@@ -35,10 +37,11 @@ Today:
 - **Tailwind CSS v4**: styling
 - **Angular CDK**: drag and drop for the kanban board
 - **IndexedDB** via [`idb`](https://github.com/jakearchibald/idb): storage in the browser
+- **Vitest**: unit tests, with [`fake-indexeddb`](https://github.com/dumbmatter/fakeIndexedDB)
+  so tests never touch the real browser database
 
 Planned, not built yet:
 
-- **Vitest**: unit tests
 - **NestJS** and **PostgreSQL**, with Docker Compose for local development
 - Session-based authentication with an HttpOnly cookie and CSRF protection
 - GitHub Actions running the tests, then a deploy
@@ -53,6 +56,7 @@ npm start
 Then open `http://localhost:4200/`.
 
 ```bash
+npm test         # unit tests, in watch mode
 npm run build    # production build into dist/
 ```
 
@@ -67,13 +71,22 @@ New ideas go to `IDEAS.md`, not into the current phase.
 - [x] Create, edit and delete applications with Reactive Forms
 - [x] Table view with sorting, kanban board with drag and drop, toggle between them
 
-### Phase 1: foundation (current)
+### Phase 1: foundation (done)
 
 - [x] Unit tests with Vitest, starting with the storage service
 - [x] Error handling in the storage layer, with one shared database connection
 - [x] Load data with `resource()` instead of `ngOnInit`
 
-### Phase 2: backend
+Two decisions from this phase:
+
+- **Errors are handled in two layers.** The storage service opens the database
+  once and, if opening fails, forgets the failed attempt so the next call tries
+  again. It still throws the error, so the page can decide what the user sees.
+- **`resource()` came before separate error messages in the UI.** `resource()`
+  already tracks loading and error state, so each page shows "Loading", an error
+  with "Try again", or the data, without a `try/catch` in every component.
+
+### Phase 2: backend (current)
 
 - [ ] NestJS API for applications and interviews
 - [ ] Interviews attached to an application, in the UI
